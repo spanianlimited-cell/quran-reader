@@ -45,6 +45,19 @@ const AUDIO_BASE = 'https://cdn.islamic.network/quran/audio';
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const REPEATS = ['off', 'verse', 'surah'];
 
+/* Shown under the search box: the passages people come back to most, so the
+   commonest journeys are one tap rather than a search. [label, surah, verse?] */
+const QUICK = [
+  ['Ya-Sin', 36],
+  ['Al-Mulk', 67],
+  ['Al-Kahf', 18],
+  ['Ar-Rahman', 55],
+  ['Ayat al-Kursi', 2, 255],
+];
+
+/* "2:255", "2 255" or "2.255" - a verse someone wants to go straight to. */
+const VERSE_REF = /^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/;
+
 const CREDITS =
   'Uthmani text from <a href="https://quranenc.com/en/home" target="_blank" rel="noopener">The Noble Qur\u2019an Encyclopedia</a>; ' +
   'transliteration from <a href="https://tanzil.net/trans/en.transliteration" target="_blank" rel="noopener">Tanzil</a>, ' +
@@ -123,15 +136,36 @@ function drawIndex(q = '') {
   const box = $('#list');
   box.textContent = '';
   const t = q.trim().toLowerCase();
+
+  /* A verse reference gets its own row at the top, so "2:255" takes you
+     straight to the verse rather than just to the surah. */
+  const ref = VERSE_REF.exec(t);
+  if (ref) {
+    const id = +ref[1], verse = +ref[2];
+    const s = index.find(x => x.id === id);
+    if (s && verse >= 1 && verse <= s.count) {
+      const r = el('button', 'row');
+      const n = el('span', 'num'); n.textContent = s.id;
+      const m = el('span', 'row-mid');
+      const b = el('b'); b.textContent = 'Go to ' + s.latin + ' ' + id + ':' + verse;
+      const sub = el('span'); sub.textContent = 'Verse ' + verse + ' of ' + s.count;
+      m.append(b, sub);
+      const a = el('span', 'row-ar'); a.textContent = s.name; a.setAttribute('translate', 'no');
+      r.append(n, m, a);
+      r.addEventListener('click', () => go(id, verse));
+      box.append(r);
+    }
+  }
+
   const hits = index.filter(s =>
     !t || String(s.id) === t ||
     s.latin.toLowerCase().includes(t) ||
     s.meaning.toLowerCase().includes(t) ||
     s.name.includes(t));
 
-  if (!hits.length) {
+  if (!hits.length && !box.children.length) {
     const e = el('p', 'empty');
-    e.textContent = 'Nothing matched \u201C' + q + '\u201D';
+    e.textContent = 'Nothing matched \u201C' + q + '\u201D \u2014 try a surah name, its meaning, or a number like 18 or 2:255';
     box.append(e);
     return;
   }
@@ -156,7 +190,50 @@ function showIndex() {
   $('#hero').style.display = '';
   $('#list').style.display = '';
   $('#now').textContent = 'The Qur\u2019an';
+  drawResume();
   if (location.hash !== '#surahs') history.replaceState(null, '', '#surahs');
+}
+
+/* The card that carries a reader back to where they stopped. Redrawn every
+   time the index is shown, so it is current after a reading session. */
+function drawResume() {
+  const box = $('#resume');
+  const last = store.get('last', null);
+  const s = last && index.find(x => x.id === last.id);
+  if (!s) { box.hidden = true; box.textContent = ''; return; }
+
+  box.hidden = false;
+  box.textContent = '';
+  const b = el('button');
+  b.setAttribute('aria-label', 'Continue reading ' + s.latin + ' verse ' + last.verse);
+
+  const mark = el('span', 'r-mark');
+  mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+
+  const txt = el('span', 'r-txt');
+  const small = el('small'); small.textContent = 'Carry on where you left off';
+  const name = el('b'); name.textContent = s.latin + ' \u00B7 verse ' + last.verse;
+  txt.append(small, name);
+
+  const ar = el('span', 'r-ar');
+  ar.textContent = s.name;
+  ar.setAttribute('translate', 'no');
+
+  b.append(mark, txt, ar);
+  b.addEventListener('click', () => go(last.id, last.verse));
+  box.append(b);
+}
+
+/* One-tap routes to the passages people return to most. */
+function drawHints() {
+  const box = $('#hints');
+  box.textContent = '';
+  for (const [label, id, verse] of QUICK) {
+    const b = el('button');
+    b.textContent = label;
+    b.addEventListener('click', () => go(id, verse));
+    box.append(b);
+  }
 }
 
 /* --- 5. Reader ----------------------------------------------------------- */
@@ -499,7 +576,15 @@ $('#btn-theme').addEventListener('click', () => {
   setTheme(t);
 });
 
-$('#seek').addEventListener('input', e => { showIndex(); drawIndex(e.target.value); });
+/* While someone is searching, the suggestions and the resume card are noise. */
+$('#seek').addEventListener('input', e => {
+  const q = e.target.value;
+  showIndex();
+  drawIndex(q);
+  const searching = q.trim().length > 0;
+  $('#hints').style.display = searching ? 'none' : '';
+  if (searching) $('#resume').hidden = true;
+});
 
 $('#seg-mode').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -605,17 +690,8 @@ async function start(hot) {
   }
 
   drawIndex();
-
-  const last = store.get('last', null);
-  if (last && !location.hash) {
-    const s = index.find(x => x.id === last.id);
-    if (s) {
-      const box = $('#resume');
-      box.hidden = false;
-      box.innerHTML = 'You were reading <button id="go-last">' + s.latin + ' ' + last.id + ':' + last.verse + '</button>';
-      $('#go-last').addEventListener('click', () => go(last.id, last.verse));
-    }
-  }
+  drawHints();
+  drawResume();
 
   if (hot && hot.surah) go(hot.surah, hot.verse);
   else route();
