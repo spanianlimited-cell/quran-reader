@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Browser auto-translation must stay off: re-translating a vetted Quran
+     translation can introduce serious errors of meaning. -->
+<meta name="google" content="notranslate">
+<title>The Qur’an — read and listen</title>
+<meta name="claude:search" content="A calm, typographically careful Quran reader holding the complete Arabic Uthmani text of all 114 surahs with English translation, transliteration and verse-by-verse recitation from twelve reciters. Readers browse or search the surah index, then read in a mushaf-style flowing page view or verse-by-verse, with a player offering seek, speed, repeat and auto-advance. It looks like a warm printed mushaf: cream paper, gold rosette verse markers, generous margins.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ===== Header bar ===================================================== -->
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <button class="ico" id="btn-index" title="All surahs" aria-label="All surahs"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <div class="now" id="now">The Qur’an</div>
+    <button class="ico" id="btn-prefs" title="Reading settings" aria-label="Reading settings"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/></svg></button>
+    <button class="ico" id="btn-theme" title="Toggle light or dark" aria-label="Toggle light or dark"><svg viewBox="0 0 24 24" id="theme-ico"><path d="M21 13A8.5 8.5 0 1 1 11 3a6.6 6.6 0 0 0 10 10Z"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===== Home ========================================================= -->
+  <section class="wrap hero" id="hero">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1"><path d="M24 3 29 19 45 24 29 29 24 45 19 29 3 24 19 19Z"/><circle cx="24" cy="24" r="6.5"/></g></svg>
+    <h1>القرآن</h1>
+    <p>Read and listen, with room to breathe</p>
+    <div class="seek">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="seek" type="search" placeholder="Search by name, meaning or number" autocomplete="off" aria-label="Search surahs">
+    </div>
+    <div class="resume" id="resume" hidden></div>
+  </section>
+
+  <!-- ===== Surah index ================================================== -->
+  <section class="wrap list" id="list" aria-label="Surah index"></section>
+
+  <!-- ===== Reader ======================================================= -->
+  <section class="wrap" id="reader" aria-label="Reader">
+    <div class="sura-head" id="sura-head"></div>
+    <div id="verses"></div>
+    <div class="nav" id="nav"></div>
+  </section>
+
+</main>
+
+<!-- ===== Settings panel ================================================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-label="Reading settings" aria-hidden="true">
+  <h2>Reading</h2>
+
+  <div class="fld">
+    <label>Page style</label>
+    <div class="segs" id="seg-mode">
+      <button data-v="verse" class="on">Verse by verse</button><button data-v="flow">Flowing page</button>
+    </div>
+  </div>
+
+  <div class="fld">
+    <label for="asz">Script size <span id="asz-out">32</span>px</label>
+    <input class="rng" id="asz" type="range" min="22" max="56" step="2" value="32">
+  </div>
+
+  <button class="sw on" id="sw-tr" role="switch" aria-checked="true"><span>Translation</span><i></i></button>
+  <button class="sw" id="sw-tl" role="switch" aria-checked="false"><span>Transliteration</span><i></i></button>
+
+  <h2 style="margin-top:2rem">Recitation</h2>
+
+  <div class="fld">
+    <label for="rec">Reciter</label>
+    <select id="rec"></select>
+  </div>
+
+  <button class="sw on" id="sw-follow" role="switch" aria-checked="true"><span>Follow along while playing</span><i></i></button>
+  <button class="sw on" id="sw-cont" role="switch" aria-checked="true"><span>Continue into the next surah</span><i></i></button>
+
+  <div class="note" id="note"></div>
+</aside>
+
+<!-- ===== Recitation player ============================================== -->
+<div class="player" id="player" aria-label="Recitation player">
+  <div class="p-row">
+    <button id="p-prev" aria-label="Previous verse"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM6 5v14"/></svg></button>
+    <button id="p-play" class="p-main" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button id="p-next" aria-label="Next verse"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM18 5v14"/></svg></button>
+
+    <div class="p-mid">
+      <div class="p-lbl" id="p-lbl"></div>
+      <div class="p-bar" id="p-bar" role="slider" tabindex="0" aria-label="Seek within this verse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="p-fill" id="p-fill"></div>
+      </div>
+    </div>
+
+    <button id="p-rate" class="p-text" aria-label="Playback speed">1×</button>
+    <button id="p-rep" aria-label="Repeat: off"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M20 6H7a3 3 0 0 0-3 3v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h13a3 3 0 0 0 3-3v-1"/></svg><span class="p-badge" id="p-badge" hidden>1</span></button>
+    <button id="p-stop" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

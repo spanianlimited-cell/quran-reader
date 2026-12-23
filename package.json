@@ -1,0 +1,11 @@
+{
+  "name": "quran-reader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A quiet Quran reader - complete Arabic text, translation, transliteration and recitation",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "dev:node": "npx --yes serve . -l 8000"
+  },
+  "license": "CC-BY-SA-4.0"
+}

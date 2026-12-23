@@ -1,0 +1,301 @@
+/* ===========================================================================
+   Mishkat - stylesheet
+   ---------------------------------------------------------------------------
+   Sections, in order:
+     1. Design tokens      - every colour, font and shadow. Change these first.
+     2. Base               - resets and shared helpers
+     3. Header bar
+     4. Home and index     - title block, search, surah list
+     5. Reader             - surah heading, verses, navigation
+     6. Settings panel
+     7. Audio player
+   To restyle the whole site, you usually only need section 1.
+   =========================================================================== */
+
+/* --- 1. Design tokens ---------------------------------------------------- */
+
+:root {
+  --paper:     #FAF6EE;   /* page background, warm off-white  */
+  --raised:    #FFFDF8;   /* panels and cards                 */
+  --ink:       #221E18;   /* main text                        */
+  --soft:      #6E6454;   /* secondary text                   */
+  --faint:     #9A907E;   /* labels, captions                 */
+  --rule:      #E4DBC9;   /* hairlines and borders            */
+  --gold:      #9A7B40;   /* accent: markers, links           */
+  --gold-soft: #C8AC77;   /* accent, lighter                  */
+  --shadow: 0 1px 2px rgba(60,45,20,.05), 0 8px 24px -12px rgba(60,45,20,.18);
+
+  --ar: 'Amiri Quran', 'Amiri', 'Scheherazade New', serif;   /* Quranic text */
+  --la: 'EB Garamond', Georgia, serif;                       /* English text */
+  --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;    /* buttons etc. */
+}
+
+html[data-theme=dark] {
+  --paper:     #14110D;
+  --raised:    #1C1812;
+  --ink:       #EBE2D1;
+  --soft:      #9A8E7A;
+  --faint:     #6E6555;
+  --rule:      #2C2620;
+  --gold:      #C9A86A;
+  --gold-soft: #8A7444;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+/* --- 2. Base ------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--la);
+  font-size: 17px;
+  line-height: 1.6;
+  transition: background .4s ease, color .4s ease;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+a { color: var(--gold) }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px }
+
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 clamp(1rem, 5vw, 2.5rem) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+/* --- 3. Header bar ------------------------------------------------------- */
+
+header.bar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .3s;
+}
+header.bar.scrolled { border-bottom-color: var(--rule) }
+
+.bar-in {
+  max-width: 46rem; margin: 0 auto;
+  padding: .6rem clamp(1rem, 5vw, 2.5rem);
+  display: flex; align-items: center; gap: .5rem; min-height: 3.2rem;
+}
+.bar .ico {
+  width: 2.2rem; height: 2.2rem; flex: none;
+  display: grid; place-items: center; border-radius: 50%;
+  color: var(--soft); transition: color .2s, background .2s;
+}
+.bar .ico:hover { color: var(--ink); background: color-mix(in srgb, var(--gold) 10%, transparent) }
+.bar .ico svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.bar .now {
+  flex: 1; min-width: 0; text-align: center;
+  font-family: var(--ui); font-size: .78rem; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* --- 4. Home and index --------------------------------------------------- */
+
+.hero { padding: clamp(2.5rem, 9vw, 5rem) 0 1.5rem; text-align: center }
+.hero .mark { display: block; margin: 0 auto 1.4rem; width: 2.6rem; height: 2.6rem; color: var(--gold-soft) }
+.hero h1 { font-family: var(--la); font-weight: 500; font-size: clamp(2rem, 6vw, 2.9rem); margin: 0 0 .4rem; letter-spacing: .01em }
+.hero p { margin: 0; color: var(--soft); font-style: italic; font-size: 1.02rem }
+
+.seek { margin: 2.2rem auto 0; position: relative; max-width: 26rem }
+.seek input {
+  width: 100%; padding: .7rem 1rem .7rem 2.4rem;
+  font-family: var(--ui); font-size: .92rem; color: var(--ink);
+  background: var(--raised); border: 1px solid var(--rule); border-radius: 999px;
+  transition: border-color .2s;
+}
+.seek input:focus { outline: none; border-color: var(--gold-soft) }
+.seek svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; fill: none; stroke: var(--faint); stroke-width: 1.6; pointer-events: none }
+
+.resume { margin: 1.1rem auto 0; font-family: var(--ui); font-size: .82rem; color: var(--soft) }
+.resume button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px }
+
+.list { padding-bottom: 5rem }
+.row {
+  width: 100%; display: flex; align-items: center; gap: 1rem;
+  padding: .95rem .6rem; border-bottom: 1px solid var(--rule);
+  text-align: left; transition: background .18s;
+}
+.row:hover, .row:focus-visible { background: color-mix(in srgb, var(--gold) 7%, transparent) }
+.row:last-child { border-bottom: 0 }
+
+.num { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; font-family: var(--ui); font-size: .74rem; color: var(--gold); position: relative }
+.num::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--gold-soft); opacity: .55; transform: rotate(45deg); border-radius: 4px }
+
+.row-mid { flex: 1; min-width: 0 }
+.row-mid b { display: block; font-weight: 500; font-size: 1.06rem; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.row-mid span { display: block; font-family: var(--ui); font-size: .74rem; color: var(--faint); letter-spacing: .04em; margin-top: .1rem }
+.row-ar { flex: none; font-family: var(--ar); font-size: 1.5rem; line-height: 1.9; color: var(--ink); padding-left: .5rem }
+
+.empty { padding: 3rem 0; text-align: center; color: var(--faint); font-style: italic }
+
+/* --- 5. Reader ----------------------------------------------------------- */
+
+#reader { display: none; padding-bottom: 7rem }
+#reader.on { display: block }
+
+.sura-head { text-align: center; padding: clamp(1.8rem, 6vw, 3.2rem) 0 .5rem }
+.orn { display: block; width: 100%; max-width: 19rem; height: 26px; margin: 0 auto .9rem; color: var(--gold-soft) }
+.sura-head .ar { font-family: var(--ar); font-size: clamp(2rem, 7vw, 2.7rem); line-height: 2; margin: 0 }
+.sura-head .la { font-family: var(--ui); font-size: .74rem; letter-spacing: .17em; text-transform: uppercase; color: var(--faint); margin: .3rem 0 0 }
+.sura-head .mn { font-style: italic; color: var(--soft); margin: .45rem 0 0 }
+
+.bism { font-family: var(--ar); text-align: center; font-size: clamp(1.3rem, 4.6vw, 1.65rem); line-height: 2.4; color: var(--gold); margin: 1.6rem 0 .6rem; opacity: .95 }
+
+.verse { padding: 1.5rem 0; border-bottom: 1px solid var(--rule) }
+.verse:last-of-type { border-bottom: 0 }
+.verse.lit { background: color-mix(in srgb, var(--gold) 9%, transparent); border-radius: 6px; padding-left: .8rem; padding-right: .8rem; margin: 0 -.8rem }
+
+.ayah { direction: rtl; text-align: right; font-family: var(--ar); font-size: var(--asize, 2rem); line-height: 2.5 }
+
+/* The rosette that carries each verse number: two rotated squares (an
+   eight-pointed khatim) with a circle inside for the digits. */
+.mk {
+  display: inline-grid; place-items: center;
+  width: 1.62em; height: 1.62em; margin: 0 .3em; vertical-align: -.12em;
+  font-family: var(--ui); font-size: .42em; line-height: 1; color: var(--gold);
+  background: center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%239A7B40' stroke-width='1' opacity='.75'%3E%3Cpath d='M7 7h26v26H7Z'/%3E%3Cpath d='M20 1.6 38.4 20 20 38.4 1.6 20Z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='12.4' fill='none' stroke='%239A7B40' stroke-width='1.2'/%3E%3C/svg%3E");
+  direction: ltr; user-select: none;
+}
+html[data-theme=dark] .mk {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23C9A86A' stroke-width='1' opacity='.75'%3E%3Cpath d='M7 7h26v26H7Z'/%3E%3Cpath d='M20 1.6 38.4 20 20 38.4 1.6 20Z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='12.4' fill='none' stroke='%23C9A86A' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+.tr { margin: 1rem 0 0; color: var(--ink); font-size: 1.04rem; line-height: 1.72 }
+.tl { margin: .5rem 0 0; color: var(--faint); font-style: italic; font-size: .92rem; line-height: 1.6 }
+
+.vtools { display: flex; gap: .1rem; margin: .7rem -.4rem 0; opacity: 0; transition: opacity .2s }
+.verse:hover .vtools, .verse:focus-within .vtools, .verse.lit .vtools { opacity: 1 }
+.vtools button { padding: .3rem .4rem; border-radius: 4px; color: var(--faint); display: grid; place-items: center }
+.vtools button:hover { color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent) }
+.vtools button.on { color: var(--gold) }
+.vtools svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.vtools .vn { font-family: var(--ui); font-size: .7rem; color: var(--faint); align-self: center; margin-left: auto; letter-spacing: .05em }
+
+/* "Flowing page" mode: verses run together as a mushaf page would. */
+body.flow .verse { border-bottom: 0; padding: 0; display: inline }
+body.flow .verse.lit { background: none; margin: 0; padding: 0 }
+body.flow .ayah { display: inline; font-size: var(--asize, 2rem) }
+body.flow .tr, body.flow .tl, body.flow .vtools { display: none }
+body.flow #verses { direction: rtl; text-align: justify; text-align-last: center; font-family: var(--ar); line-height: 2.7; padding: 1rem 0 2rem }
+
+body.hide-tr .tr { display: none }
+body.hide-tl .tl { display: none }
+
+.nav { display: flex; justify-content: space-between; gap: 1rem; padding: 2.5rem 0 1rem; border-top: 1px solid var(--rule); margin-top: 2rem }
+.nav button { font-family: var(--ui); font-size: .8rem; color: var(--soft); letter-spacing: .04em; padding: .5rem 0; max-width: 46%; text-align: left }
+.nav button:last-child { text-align: right }
+.nav button:hover { color: var(--gold) }
+.nav b { display: block; font-family: var(--la); font-size: 1.05rem; font-weight: 500; color: var(--ink); margin-top: .15rem }
+.nav button:disabled { opacity: .3; cursor: default }
+
+/* --- 6. Settings panel --------------------------------------------------- */
+
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(20,15,8,.3); opacity: 0; pointer-events: none; transition: opacity .3s }
+.scrim.on { opacity: 1; pointer-events: auto }
+
+.panel {
+  position: fixed; z-index: 60; top: 0; right: 0; bottom: 0;
+  width: min(21rem, 88vw);
+  background: var(--raised); border-left: 1px solid var(--rule); box-shadow: var(--shadow);
+  transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto; padding: 1.4rem 1.4rem 3rem;
+}
+.panel.on { transform: none }
+.panel h2 { font-family: var(--ui); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 1.3rem; font-weight: 600 }
+
+.fld { margin-bottom: 1.5rem }
+.fld label { display: block; font-family: var(--ui); font-size: .78rem; color: var(--soft); margin-bottom: .5rem }
+
+.segs { display: flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden }
+.segs button { flex: 1; padding: .5rem .3rem; font-family: var(--ui); font-size: .78rem; color: var(--soft); transition: background .2s, color .2s }
+.segs button + button { border-left: 1px solid var(--rule) }
+.segs button.on { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--ink) }
+
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .55rem 0; font-family: var(--ui); font-size: .85rem; color: var(--ink); width: 100% }
+.sw i { flex: none; width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--rule); position: relative; transition: background .22s }
+.sw i::after { content: ''; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--raised); transition: transform .22s; box-shadow: 0 1px 3px rgba(0,0,0,.25) }
+.sw.on i { background: var(--gold) }
+.sw.on i::after { transform: translateX(1rem) }
+
+.panel select { width: 100%; padding: .55rem .6rem; font-family: var(--ui); font-size: .82rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 7px }
+.rng { width: 100%; accent-color: var(--gold) }
+
+.note { font-family: var(--ui); font-size: .72rem; line-height: 1.6; color: var(--faint); border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.8rem }
+.note a { color: var(--gold) }
+
+/* --- 7. Audio player ----------------------------------------------------- */
+
+/* "Listen to this surah", under the surah heading */
+.listen {
+  display: inline-flex; align-items: center; gap: .5rem;
+  margin: 1.4rem auto 0;
+  padding: .5rem 1.1rem .5rem .9rem;
+  font-family: var(--ui); font-size: .8rem; letter-spacing: .03em;
+  color: var(--gold);
+  border: 1px solid var(--gold-soft); border-radius: 999px;
+  transition: background .2s, color .2s;
+}
+.listen:hover { background: color-mix(in srgb, var(--gold) 12%, transparent) }
+.listen svg { width: .85rem; height: .85rem; fill: currentColor; stroke: none }
+
+.player {
+  position: fixed; left: 50%; bottom: 1rem; z-index: 45;
+  transform: translate(-50%, 220%);
+  width: min(38rem, calc(100vw - 1.5rem));
+  background: var(--raised); border: 1px solid var(--rule);
+  border-radius: 1.4rem; box-shadow: var(--shadow);
+  transition: transform .34s cubic-bezier(.4,0,.2,1);
+}
+.player.on { transform: translate(-50%, 0) }
+body.playing #reader { padding-bottom: 10rem }
+
+.p-row { display: flex; align-items: center; gap: .15rem; padding: .45rem .55rem }
+
+.player button {
+  flex: none; width: 2.1rem; height: 2.1rem;
+  display: grid; place-items: center; border-radius: 50%;
+  color: var(--soft); position: relative;
+  transition: color .2s, background .2s;
+}
+.player button:hover { color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent) }
+.player button.on { color: var(--gold) }
+.player svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+
+/* the main play/pause control sits a little larger than the rest */
+.player .p-main { width: 2.5rem; height: 2.5rem; background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold) }
+.player .p-main:hover { background: color-mix(in srgb, var(--gold) 22%, transparent) }
+.player .p-main svg { width: 1.15rem; height: 1.15rem }
+
+.p-mid { flex: 1; min-width: 0; padding: 0 .6rem }
+.p-lbl {
+  font-family: var(--ui); font-size: .74rem; color: var(--soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: .03em; margin-bottom: .3rem;
+}
+.p-bar { height: 4px; border-radius: 999px; background: var(--rule); cursor: pointer; position: relative }
+.p-bar:hover { height: 6px; margin-top: -1px }
+.p-fill { height: 100%; width: 0; border-radius: 999px; background: var(--gold); transition: width .15s linear }
+
+.player .p-text { width: auto; min-width: 2.1rem; padding: 0 .35rem; font-family: var(--ui); font-size: .72rem; letter-spacing: .02em; border-radius: 999px }
+
+.p-badge {
+  position: absolute; top: .05rem; right: .05rem;
+  min-width: .85rem; height: .85rem; padding: 0 .15rem;
+  display: grid; place-items: center;
+  font-family: var(--ui); font-size: .55rem; font-weight: 600;
+  color: var(--paper); background: var(--gold); border-radius: 999px;
+}
+
+/* On a narrow screen the speed control is the first thing to go. */
+@media (max-width: 30rem) {
+  .player .p-text { display: none }
+  .p-mid { padding: 0 .35rem }
+}
