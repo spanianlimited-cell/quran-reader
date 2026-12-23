@@ -199,7 +199,7 @@ async function go(id, verse) {
     const listen = el('button', 'listen');
     listen.id = 'btn-listen';
     listen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Listen to this surah</span>';
-    listen.addEventListener('click', () => playFrom(1));
+    listen.addEventListener('click', () => playFrom(1, true));
     h.append(listen);
   }
 
@@ -321,6 +321,7 @@ const audio = new Audio();
 audio.preload = 'auto';
 let cur = 0;                 // verse number being recited, 0 when stopped
 let warm = null;             // hidden element that pre-loads the next verse
+let bismillahPending = false; // true while the basmala plays before verse 1
 
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';
 const ICON_PLAY  = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>';
@@ -335,19 +336,37 @@ function verseUrl(n, s = sura) {
   return AUDIO_BASE + '/' + r[2] + '/' + r[0] + '/' + (s.start + n - 1) + '.mp3';
 }
 
+/* Every surah but At-Tawbah opens with the basmala, and reciters say it before
+   the first verse. It isn't a numbered verse anywhere except in Al-Fatihah,
+   where it IS verse 1 - global ayah 1 - so that recording is the basmala on
+   its own, and we play it ahead of verse 1 of the other surahs. */
+const needsBismillah = s => s && s.id !== 1 && s.id !== 9;
+
+function bismillahUrl() {
+  const r = reciter();
+  return AUDIO_BASE + '/' + r[2] + '/' + r[0] + '/1.mp3';
+}
+
 /* Fetching the next verse while the current one plays keeps the gap between
    verses short, which matters a great deal when listening to a whole surah. */
 function preloadNext(n) {
-  if (!sura || n >= sura.count) { warm = null; return; }
+  if (!sura) { warm = null; return; }
+  /* While the basmala plays, the next thing needed is verse 1 itself. */
+  const next = bismillahPending ? n : n + 1;
+  if (next > sura.count) { warm = null; return; }
   warm = new Audio();
   warm.preload = 'auto';
-  warm.src = verseUrl(n + 1);
+  warm.src = verseUrl(next);
 }
 
-function playFrom(n) {
+/* withBismillah: true when starting a surah from its beginning, so the basmala
+   is recited first. False when the listener picked a single verse, or when a
+   repeat is looping one verse. */
+function playFrom(n, withBismillah = false) {
   if (!sura || !audioOK) return;
   cur = n;
-  audio.src = verseUrl(n);
+  bismillahPending = withBismillah && n === 1 && needsBismillah(sura);
+  audio.src = bismillahPending ? bismillahUrl() : verseUrl(n);
   audio.playbackRate = prefs.rate;
   audio.play().then(() => {
     openPlayer(true);
@@ -366,11 +385,12 @@ function highlightOnly(n) {
 }
 
 function drawNowPlaying() {
-  $('#p-lbl').textContent = sura.latin + ' ' + sura.id + ':' + cur + ' \u00B7 ' + reciter()[1];
+  const where = bismillahPending ? 'Bismillah' : sura.id + ':' + cur;
+  $('#p-lbl').textContent = sura.latin + ' ' + where + ' \u00B7 ' + reciter()[1];
   if ('mediaSession' in navigator) {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'Verse ' + cur,
+        title: bismillahPending ? 'Bismillah' : 'Verse ' + cur,
         artist: reciter()[1],
         album: 'Surah ' + sura.id + ' \u00B7 ' + sura.latin,
       });
@@ -381,12 +401,14 @@ function drawNowPlaying() {
 /* What happens when a verse finishes. */
 audio.addEventListener('ended', async () => {
   if (!sura) return;
+  /* The basmala just finished; go on to verse 1 itself. */
+  if (bismillahPending) { playFrom(1); return; }
   if (prefs.repeat === 'verse') { playFrom(cur); return; }
   if (cur < sura.count) { playFrom(cur + 1); return; }
-  if (prefs.repeat === 'surah') { playFrom(1); return; }
+  if (prefs.repeat === 'surah') { playFrom(1, true); return; }
   if (prefs.cont && sura.id < 114) {
     const ok = await go(sura.id + 1);
-    if (ok) { playFrom(1); return; }
+    if (ok) { playFrom(1, true); return; }
   }
   stopAudio();
 });
@@ -422,6 +444,7 @@ function stopAudio() {
   audio.removeAttribute('src');
   cur = 0;
   warm = null;
+  bismillahPending = false;
   clearLit();
   openPlayer(false);
 }
